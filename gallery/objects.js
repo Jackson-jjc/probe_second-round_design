@@ -9,7 +9,7 @@ const objects = {
     "alt": [
       "A leather wine flagon shaped as a woman in a full skirt."
     ],
-    "fact": "This is a vessel for serving wine, shaped like a woman wearing Elizabethan dress. Most of the figure is made from vegetable-tanned leather. The maker painted the face and upper chest and used a different technique on the underskirt: leafy stems and imaginary animals are pressed into the leather, giving the surface a raised pattern. The collar, cuffs and hem may once have been lighter in colour. The costume suggests a period, but the date the jug was made is unknown.",
+    "fact": "This wine jug takes the form of a woman in Elizabethan dress. Most of it is leather tanned with plant materials. The face and upper chest are painted. On the underskirt, winding leaves and imaginary animals stand out in relief. The museum thinks the collar, cuffs and hem may have been made of paler leather, and the bodice and outer skirt may once have been different colours. The date of manufacture is uncertain.",
     "credit": "Photograph from Tudor House & Garden.",
     "url": "https://tudorhouseandgarden.com/explore/highlights/",
     "make": "Follow one line on the skirt. Try making that line with strips or shapes. What happens if you interrupt its path?",
@@ -46,8 +46,12 @@ const objects = {
     "cardPhoto": [
       "images/source-1.jpg"
     ],
-    "factZh": "这是一把用来盛酒的壶，壶身做成了一位身穿伊丽莎白时期服饰的女子。人物大部分由植鞣皮革制成。脸部和前胸的颜色是画上去的，衬裙上的纹样则是压出来的：枝叶相互穿插，其间藏着想象中的动物，皮面因此有了高低起伏。领口、袖口和裙边原先可能用了较浅色的皮革。服装有鲜明的时代特征，酒壶本身的制作年代仍未确定。",
-    "nameZh": "人物造型皮酒壶"
+    "factZh": "这是一把用来盛酒的壶，壶身做成身穿伊丽莎白时期服饰的女子。壶身大部分由植物鞣制的皮革制成。面部和前胸施有彩绘，衬裙上则压出了相互穿插的枝叶与神兽。馆方推测，领口、袖口和裙边原本可能使用了较浅色的皮革，上衣和外裙的皮色也可能不同。酒壶具体制于何时仍不确定。",
+    "nameZh": "人物造型皮酒壶",
+    "institution": "Tudor House & Garden",
+    "record": "https://tudorhouseandgarden.com/explore/highlights/",
+    "context": "The restored jug is displayed in the Banqueting Hall. Changes in humidity can damage old leather, so the museum controls the humidity and shields the jug from sunlight and heat.",
+    "contextZh": "修复后的酒壶陈列在宴会厅。古老的皮革对湿度变化很敏感，因此馆方控制展柜湿度，并让酒壶避开直射阳光和热源。"
   },
   "knit": {
     "id": "K",
@@ -59,7 +63,7 @@ const objects = {
     "alt": [
       "A long blue-and-cream knitted component hanging inside the stone tower."
     ],
-    "fact": "The blue-and-cream knitting in the photograph is one part of a larger installation by British-Ghanaian artist Enam Gbewonyo. In 2022, her sculptures stretched from the roof of God’s House Tower through its galleries in Southampton. She chose wool, wire and rope for their ties to the building. In the eighteenth century, prisoners here had to pick old rope apart by hand. Local knitters helped make some of the sculptures. The accompanying music and dance traced Southampton’s connections with Spain and the Caribbean.",
+    "fact": "The blue-and-cream knitting in the photograph is part of Gardez L’Eau, a 2022 installation by British-Ghanaian artist Enam Gbewonyo. Soft sculptures wound from the roof through the galleries of God’s House Tower in Southampton. Local artists and knitters helped make some of them. The artist chose materials linked to the building’s history: wool recalled a raid on the city in 1338, wire evoked prisoners’ restraints and anchor chains, and rope recalled the work of prisoners who had to pull old rope apart by hand.",
     "credit": "Artwork by Enam Gbewonyo. Photograph © Pascal Vossen.",
     "url": "https://www.artsandheritage.org.uk/projects/enam-gbewonyo-at-gods-house-tower/",
     "make": "Choose a loop, a colour boundary or the way the knit hangs. Try tightening, loosening or moving a strip.",
@@ -96,8 +100,12 @@ const objects = {
     "cardPhoto": [
       "images/source-2.jpg"
     ],
-    "factZh": "照片里的蓝白色针织物，是英国加纳裔艺术家埃纳姆·格贝沃尼奥为南安普敦这座塔创作的装置的一部分。2022 年展出时，一系列软雕塑从塔顶延伸到展厅。艺术家选用的羊毛、金属丝和绳索都与塔的历史有关。例如，18 世纪关押在这里的囚犯曾被迫用手把旧绳拆成纤维。当地编织者也参与了部分作品的制作。展览中的音乐与舞蹈则呼应了南安普敦同西班牙及加勒比地区的联系。",
-    "nameZh": "《Gardez L’Eau》中的针织构件"
+    "factZh": "照片中蓝色与米白色的针织物，是英国加纳裔艺术家 Enam Gbewonyo 于 2022 年创作的装置《Gardez L’Eau》的一部分。软雕塑从南安普敦 God’s House Tower 的屋顶蜿蜒穿过展厅，当地艺术家和编织者也参与了制作。选材与这座塔的历史有关：羊毛呼应 1338 年城市遭劫的历史；金属丝让人想到囚犯的镣铐和船锚的锁链；绳索则指向囚犯曾被迫用手拆解旧绳的劳动。",
+    "nameZh": "《Gardez L’Eau》中的针织构件",
+    "institution": "God’s House Tower · Exhibition Guide",
+    "record": "https://godshousetower.org.uk/wp-content/uploads/Gardez-LEau-Exhibition-Guide.pdf",
+    "context": "The accompanying music brought together English folk, Basque and Caribbean sounds. A performance drew on dance traditions from the same places to explore the port city’s connections with Spain and the Caribbean.",
+    "contextZh": "配套音乐融合了英格兰民间音乐、巴斯克音乐和加勒比音乐。现场表演也从这些地方的舞蹈传统取材，呈现这座港口城市与西班牙及加勒比地区的联系。"
   },
   "gown": {
     "id": "G",
@@ -111,7 +119,7 @@ const objects = {
       "Back of the gown, showing the long pleats.",
       "Close view of the hand-painted floral silk."
     ],
-    "fact": "Eva Garrick wore this gown with a matching petticoat, a separate skirt worn underneath. The silk was woven in Guangdong, China, where the flowers were painted by hand between 1735 and 1760. Between 1760 and 1765, the silk was made into clothing in London. Compare the two photographs. The close-up shows how the flowers spread across the fabric. In the back view, the same silk falls from the shoulders in two double box pleats. Each deep fold conceals part of the painted pattern. Narrow strips of gathered silk also decorate the gown.",
+    "fact": "Eva Garrick wore this gown and matching petticoat as formal daywear. The silk was woven in Guangdong, China, and painted there between 1735 and 1760 for the European market. To paint it, the makers prepared the silk with alum so the colour would adhere, then drew the design freehand. Between 1760 and 1765 the fabric was hand-sewn with silk thread in London. The petticoat was a separate skirt worn beneath the open-front gown, over a wide hoop.",
     "viewCredits": [
       "Back view, 2006AM7791. © Victoria and Albert Museum, London. T.593:1 to 5-1999.",
       "Silk detail, 2006AM7789. © Victoria and Albert Museum, London. T.593:1 to 5-1999."
@@ -154,7 +162,11 @@ const objects = {
       "images/va-3.jpg",
       "images/va-4.jpg"
     ],
-    "factZh": "伊娃·加里克穿这件长裙时，里面配有一条同面料的衬裙。丝绸织于中国广东，花纹也是在那里于 1735 至 1760 年间手绘的。1760 至 1765 年间，这些面料在伦敦被缝制成衣。把两张照片放在一起看：右图可以看清花枝怎样铺展在绸面上；左图是裙背，同一块丝绸从肩部垂下，叠成两组很深的箱褶，一部分花纹便藏进褶里。裙上还缝着抽出细褶的绸条作为装饰。",
-    "nameZh": "伊娃·加里克穿过的长裙与衬裙"
+    "factZh": "这是伊娃·加里克在日间正式场合穿着的长裙与配套衬裙。丝绸织于中国广东，花纹于 1735 至 1760 年间在当地手绘，供欧洲市场使用。匠人先用明矾处理绸面，使颜料容易附着，再徒手勾画纹样。1760 至 1765 年间，制衣者在伦敦用丝线将面料手工缝制成衣。衬裙是单独的一条裙子，穿在前面敞开的外裙之内，下方用宽裙撑支起。",
+    "nameZh": "伊娃·加里克穿过的长裙与衬裙",
+    "institution": "Victoria and Albert Museum · O13438",
+    "record": "https://collections.vam.ac.uk/item/O13438/",
+    "context": "In the close-up you can follow a painted flower across the silk. In the back view, two double box pleats fall from the shoulders into a short train. Matching gathered strips trim the garment, and three layers of ruffles finish each elbow-length sleeve.",
+    "contextZh": "右图可以看清绸面上手绘的花枝。左图是裙背，两组双箱褶从肩部垂下，形成短拖尾。裙上缀有用同款丝绸抽褶做成的饰条；袖长及肘，每只袖口都有三层褶饰。"
   }
 };

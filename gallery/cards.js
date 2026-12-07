@@ -376,7 +376,7 @@ function drawWriting(ctx, card, theme, block, key) {
     technical:"bold 21px "+mono
   }[key];
   if (words.length || !labels.length) {
-    const role = card.type==="a" ? "My caption" : "My message";
+    const role = card.handwriting ? "My words" : card.type==="a" ? "My caption" : "My message";
     cardType(ctx,key==="classic"?role:role.toUpperCase(),x,y-51,legend,accent);
   }
   if (!words.length && !labels.length) {
@@ -430,7 +430,12 @@ async function renderPostcard(card, {maxWidth=1500, firstOnly=false}={}) {
       drawStamp(ctx,1344,31,theme.accent,theme.paper,.70);
       cardLine(ctx,78,155,1420,155,theme.rule,1);
     }
-    for (const block of pages[index]) drawWriting(ctx,card,theme,block,key);
+    let writingTheme=theme;
+    if (card.handwriting && key==="technical") {
+      fillArea(ctx,theme.x-16,theme.y-86,theme.width+30,imprintY-theme.y+72,"#f3f2e7");
+      writingTheme={...theme,ink:"#1c2134",accent:"#354034",rule:"#9caaa3"};
+    }
+    for (const block of pages[index]) drawWriting(ctx,card,writingTheme,block,key);
     cardLine(ctx,51,imprintY,1448,imprintY,theme.rule,1);
     cardType(ctx,editionCredit(o,editionSourceIndices(card,o)),53,imprintY+30,"22px "+serif,theme.ink,1350);
     cardType(ctx,o.url,53,imprintY+58,"18px "+mono,theme.ink,1250);

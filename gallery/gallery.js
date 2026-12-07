@@ -35,7 +35,9 @@ function source(k){
  const o=objects[k], desktop=matchMedia("(min-width:771px)").matches;
  return '<aside class="srcbox"><p class="kicker">'+esc(o.place)+'</p><h2>'+esc(o.name)+'</h2><p lang="zh">'+esc(o.nameZh)+'</p>'+sourcePhotos(k)
   +'<details class="source-facts"'+(desktop?' open':'')+'><summary>What is it? · 这是什么？</summary>'
-  +'<p>'+esc(o.fact)+'</p><p lang="zh">'+esc(o.factZh)+'</p><p class="creditline">'+esc(o.credit)+'</p><a class="source-url" target="_blank" rel="noopener" href="'+esc(o.url)+'">Open collection or exhibition record ↗</a></details></aside>';
+  +'<a class="source-url" target="_blank" rel="noopener" href="'+esc(o.record)+'">'+esc(o.institution)+' · Full official text / 馆方全文 ↗</a>'
+  +'<p class="key">Study team’s bilingual guide to the official text · 研究团队据馆方资料编写的双语导读</p>'
+  +'<p>'+esc(o.fact)+'</p><p>'+esc(o.context)+'</p><p lang="zh">'+esc(o.factZh)+'</p><p lang="zh">'+esc(o.contextZh)+'</p><p class="creditline">'+esc(o.credit)+'</p></details></aside>';
 }
 function design(k,t,n){const o=objects[k];return '<figure><img src="'+designURL(k,t,n)+'" alt="'+esc(o[t][n-1])+'"><figcaption>Prepared AI image · '+o.id+'–'+t.toUpperCase()+n+'<br>'+esc(o[t][n-1])+'</figcaption></figure>';}
 
@@ -96,6 +98,26 @@ function cardData(type,key,s){
  return card;
 }
 
+const responseExamples = {"a": {"key": "gown", "style": "classic", "image": 1, "words": "I’d give this to my sister. She sews, and I think she’d spot the little flower tucked inside the fold.", "zh": "我会送给我姐姐。她会缝衣服，我觉得她一眼就能找到藏在衣褶里的那朵小花。"}, "b": {"key": "knit", "style": "line", "image": 0, "words": "I’d show it in the tower. Seeing the knitting hang between those windows gives me a sense of its size.", "zh": "我会把它放在这座塔里展出。看到针织物垂在两扇窗之间，我才对它的大小有了感觉。"}};
+function responseExample(type,reply=false){
+ const example=reply?{words:"If we saw the knitting in another room, what would you miss about the tower?",zh:"如果换个房间看这件针织作品，你觉得少了塔里的什么？"}:responseExamples[type];
+ return '<details class="example-exchange"><summary>See one possible answer · 看一则回答示例</summary><p class="key">Example written by the study team · 研究团队示例</p><p>'+esc(example.words)+'</p><p lang="zh">'+esc(example.zh)+'</p></details>';
+}
+function printBlankCard(card){
+ const tab=window.open('about:blank','_blank');
+ if(!tab){say('Allow the print window and try again.');return;}
+ tab.opener=null;
+ const doc=tab.document;
+ doc.title='Print your postcard base';
+ const sheet=doc.createElement('style');
+ sheet.textContent='@page{size:A4 portrait;margin:12mm}body{font:16px system-ui}img{display:block;width:148mm;max-width:100%;height:auto;border:0.25mm solid #bbb}@media print{p,button{display:none}}';
+ doc.head.append(sheet);
+ const note=doc.createElement('p');note.textContent='Print at actual size. Write in the open space or on the back. 请按原尺寸打印，在留白处或背面书写。';doc.body.append(note);
+ renderPostcard({...card,handwriting:true,words:"",label:""}).then(async canvas=>{
+  const img=doc.createElement('img');img.alt='Selected postcard base';img.src=canvas.toDataURL('image/png');await img.decode();doc.body.append(img);
+  const button=doc.createElement('button');button.textContent='Print / 打印';button.onclick=()=>tab.print();doc.body.append(button);tab.focus();tab.print();
+ }).catch(()=>{note.textContent='The print image could not be loaded. Close this window and try again.';});
+}
 function composeCard(type,k,s){
  const c=cardData(type,k,s);
  const isMaking=type==="a";
@@ -107,7 +129,7 @@ function composeCard(type,k,s){
  return '<section class="benchpanel compose" id="compose-card" tabindex="-1">'
   +'<p class="kicker">3 · Make your postcard</p><h2>Your postcard</h2>'
   +'<div class="card-ingredients"><span>'+esc(objects[k].name)+' · '+esc(chosen)+'</span>'+btn("back-compare",isMaking?"Revisit the designs":"Revisit the pictures")+'</div>'
-  +context+stylePickerHTML(c)+'<div id="draft-card">'+cardHTML(c)+'</div>'
+  +(isMaking?responseExample("a"):"")+context+stylePickerHTML(c)+row(btn("print-base","Print this design with space to write · 打印空白设计底"))+'<div id="draft-card">'+cardHTML(c)+'</div>'
   +(isMaking?museumLabel(s):museumDisplay(k,s))
   +btn("review","Check my postcard")+'</section>';
 }
@@ -199,7 +221,7 @@ function conversationInput(k,s){
   +exampleExchange(k,true,!list.length)+live+invite
   +'<div class="message-editor">'+(quote?'<blockquote class="reply-context"><small>'+esc(example?"Fictional example · "+example.name:"Visitor message "+nOf(k,message.id))+'</small><p class="words" dir="auto">'+esc(quote)+'</p></blockquote>':"")
   +'<p class="writing-prompt">'+(addressee?'Which part of their message would you question or add to?<br><span lang="zh">对方的哪句话让你想追问，或想补充一点？</span>':'Why show this object in a museum? Would you choose another place?<br><span lang="zh">为什么把它放在博物馆展出？你会选别的地方吗？</span>')+'</p>'
-  +'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
+  +responseExample("b",Boolean(addressee))+'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
   +(addressee?btn("reply-object","Write about the object instead"):"")
   +'<div class="material-next"><p>Put your words on a postcard, or leave just your message. You’ll review it before the next visitor sees it.</p>'
   +row(btn("compare-message","Make a postcard with my words")+btn("message-only","Review my message only"))+'</div></div></section>'
@@ -378,6 +400,7 @@ work.addEventListener("click",async e=>{const button=e.target.closest("[data-do]
   openStep("compose-card");
   return;
  }
+ if(act==="print-base"){printBlankCard(cardData(route,k,s));return;}
  if(act==="review"){review();return;}
  if(act==="reply" || act==="reply-object"){
   s.parent=act==="reply"?val:"";
