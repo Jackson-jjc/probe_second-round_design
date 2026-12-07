@@ -2,11 +2,21 @@
 const work=document.querySelector("#work"),dialog=document.querySelector("#review"),wall=[],messages=[],own=new Set();
 let route="",selected={a:"gown",b:"gown"},drafts={},pending=null,timer;
 const keys=["gown","jug","knit"];
-const kit={gown:["fabric","flower","strip"],jug:["strip","leaf","leaf"],knit:["fabric","loop","loop"]};
-const names={fabric:"Cloth",flower:"Paper flower",strip:"Paper strip",leaf:"Paper leaf",loop:"Cord loop"};
+const materials = {
+ "green-leaf":"Green leaf", "pink-flower":"Pink flower", "gold-leaf":"Gold leaf",
+ "peach-flower":"Peach flower", "copper-leaf":"Copper leaf", "mint-flower":"Mint flower",
+ "knit-swatch":"Knitted swatch", "pleat-swatch":"Pleated swatch", "vine-swatch":"Leaf-pattern swatch",
+ circle:"Circle", triangle:"Triangle", diamond:"Diamond", arch:"Semicircle",
+ "vine-strip":"Vine strip", "wave-strip":"Wave strip", "pleat-strip":"Pleated strip"
+};
+const kit={gown:["pleat-swatch","pink-flower","pleat-strip"],jug:["vine-strip","green-leaf","copper-leaf"],knit:["knit-swatch","wave-strip","circle"]};
+const cardUses={"buy":"Buy it · 购买","display":"Display it · 用作装饰","gift":"Give it as a gift · 送人","none":"None of these · 都不会"};
+function materialTray(){
+ return '<details class="material-tray"><summary>Choose from 16 cut-out pieces · 选择剪贴材料</summary><div class="cutout-grid">'+Object.entries(materials).map(([id,name])=>'<button type="button" data-do="add-piece:'+id+'" aria-label="Add '+name+'"><img src="images/cutouts/'+id+'.png" alt=""><span>'+name+'</span></button>').join('')+'</div></details>';
+}
 const unique=()=>crypto.randomUUID();
 function say(text){const box=document.querySelector("#notice");box.textContent=text;clearTimeout(timer);timer=setTimeout(()=>box.textContent="",5000);}
-function state(t,k){const id=t+k;if(!drafts[id])drafts[id]=t==="a"?{pieces:kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false})),piece:0,generated:0,image:0,words:"",label:"",custom:""}:{text:"",parent:"",generated:0,image:0,make:true,from:"",display:"thread"};return drafts[id];}
+function state(t,k){const id=t+k;if(!drafts[id])drafts[id]=t==="a"?{pieces:kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false})),piece:0,generated:0,image:0,words:"",uses:[],label:"",custom:""}:{text:"",parent:"",generated:0,image:0,make:true,from:"",display:"thread"};return drafts[id];}
 const btn=(action,label,active)=>'<button type="button" data-do="'+action+'"'+(active===undefined?"":' aria-pressed="'+active+'"')+'>'+esc(label)+'</button>';
 const row=html=>'<div class="row">'+html+'</div>';
 const opt=(v,text,chosen)=>'<option value="'+esc(v)+'" '+(v===chosen?"selected":"")+'>'+esc(text)+'</option>';
@@ -23,20 +33,20 @@ function sourcePhotos(k){
 }
 function source(k){
  const o=objects[k], desktop=matchMedia("(min-width:771px)").matches;
- return '<aside class="srcbox"><p class="kicker">'+esc(o.place)+'</p><h2>'+esc(o.name)+'</h2>'+sourcePhotos(k)
-  +'<details class="source-facts"'+(desktop?' open':'')+'><summary>About this object and its photograph</summary>'
-  +'<p>'+esc(o.fact)+'</p><p class="creditline">'+esc(o.credit)+'</p><a class="source-url" target="_blank" rel="noopener" href="'+esc(o.url)+'">Open collection or exhibition record ↗</a></details></aside>';
+ return '<aside class="srcbox"><p class="kicker">'+esc(o.place)+'</p><h2>'+esc(o.name)+'</h2><p lang="zh">'+esc(o.nameZh)+'</p>'+sourcePhotos(k)
+  +'<details class="source-facts"'+(desktop?' open':'')+'><summary>What is it? · 这是什么？</summary>'
+  +'<p>'+esc(o.fact)+'</p><p lang="zh">'+esc(o.factZh)+'</p><p class="creditline">'+esc(o.credit)+'</p><a class="source-url" target="_blank" rel="noopener" href="'+esc(o.url)+'">Open collection or exhibition record ↗</a></details></aside>';
 }
 function design(k,t,n){const o=objects[k];return '<figure><img src="'+designURL(k,t,n)+'" alt="'+esc(o[t][n-1])+'"><figcaption>Prepared AI image · '+o.id+'–'+t.toUpperCase()+n+'<br>'+esc(o[t][n-1])+'</figcaption></figure>';}
 
 function pieceHTML(piece,index,s,preview=false){
  const top=index===s.piece;
- const className=['piece',piece.kind,piece.fold?'folded':'',top&&!preview?'selected':''].filter(Boolean).join(' ');
- const style='left:'+piece.x+'%;top:'+piece.y+'%;--angle:'+piece.angle+'deg;z-index:'+(top?10:index+1);
+ const className=['piece','paper-piece',piece.kind.endsWith('-strip')?'long-strip':'',piece.fold?'folded':'',top&&!preview?'selected':''].filter(Boolean).join(' ');
+ const style='left:'+piece.x+'%;top:'+piece.y+'%;--angle:'+piece.angle+'deg;z-index:'+(top?s.pieces.length+1:index+1);
  const props='class="'+className+'" style="'+style+'"';
- const motif=piece.kind==='flower'?'✿':'';
+ const motif='<img src="images/cutouts/'+piece.kind+'.png" alt="" draggable="false">';
  if(preview)return '<span '+props+' data-preview-piece="'+index+'">'+motif+'</span>';
- return '<button type="button" '+props+' data-piece="'+index+'" aria-label="'+names[piece.kind]+' '+(index+1)+'" aria-pressed="'+top+'">'+motif+'</button>';
+ return '<button type="button" '+props+' data-piece="'+index+'" aria-label="'+materials[piece.kind]+' '+(index+1)+'" aria-pressed="'+top+'">'+motif+'</button>';
 }
 
 function matReplica(s){
@@ -52,9 +62,9 @@ function markedDetail(k,point){
 }
 function designComparison(k,s){
  const questions={
-  gown:'Look for the flower you placed on the cloth. Would this design show the same part of the pattern?',
+  gown:'Look for the detail you tried on the mat. Would this design show the same part of the pattern?',
   jug:'Follow the line you made with your pieces. Where does that line continue or break in the design?',
-  knit:'Look at the space between your loops. How does the spacing or direction of the knit change in the design?'
+  knit:'Look at the spacing of the pieces you arranged. How does the spacing or direction of the knit change in the design?'
  };
  const example=s.generated?design(k,'a',s.generated):'<p class="blank">Choose a prepared design to put beside your arrangement.</p>';
  const choices=s.generated?row(btn('use-generated','Make a postcard with this design')+btn('source-only','Use only the object photo')):btn('source-only','Use only the object photo');
@@ -62,9 +72,9 @@ function designComparison(k,s){
   +'<p class="kicker">2 · Compare</p><h2>Compare your arrangement with a saved design</h2>'
   +'<p>The website picks a saved design for this object at random. At the study table, the researcher chooses one based on how you arranged the materials.</p>'
   +'<p>'+questions[k]+'</p><div id="marked-reference">'+markedDetail(k,s.detail)+'</div><div class="comparison-pair">'
-  +'<section><h3>Your arrangement</h3><div class="mat mat-replica" role="img" aria-label="Your arrangement of '+kit[k].map(kind=>names[kind]).join(', ')+'">'+matReplica(s)+'</div>'
+  +'<section><h3>Your arrangement</h3><div class="mat mat-replica" role="img" aria-label="Your arrangement of '+s.pieces.map(p=>materials[p.kind]).join(', ')+'">'+matReplica(s)+'</div>'
   +btn('adjust-arrangement','Adjust my arrangement')+'</section>'
-  +'<section><h3>Saved design</h3>'+example+btn('generate',s.generated?'See the other design':'Show a saved design')+'</section></div>'
+  +'<section><h3>Saved design</h3>'+example+btn('generate',s.generated?'See another design':'Show a saved design')+'</section></div>'
   +choices+'</section>';
 }
 
@@ -78,6 +88,10 @@ function postcardWords(k,s){
 function cardData(type,key,s){
  const label=s.label==="keep"?"Each version continues the original work.":s.label==="change"?s.custom:"";
  const card={type,key,image:s.image,style:s.style||"classic",words:type==="a"?s.words:postcardWords(key,s),label};
+ if(type==="a" && s.uses.length){
+  const choices=s.uses.map(id=>cardUses[id]).join(" / ");
+  card.words=[choices,s.words].filter(Boolean).join("\n");
+ }
  if(type==="a"&&s.detail)card.detail={...s.detail};
  return card;
 }
@@ -86,7 +100,8 @@ function composeCard(type,k,s){
  const c=cardData(type,k,s);
  const isMaking=type==="a";
  const context=isMaking
-  ? '<label class="form">Caption (optional)<textarea bind="words" dir="auto" placeholder="Which detail did you keep? What changed?">'+esc(s.words)+'</textarea></label>'
+  ? '<fieldset class="use-choices"><legend>What would you do with this postcard? · 你会怎么用这张明信片？</legend><small>Optional. Tick any that fit. · 可多选，也可以跳过。</small><div>'+Object.entries(cardUses).map(([id,label])=>'<label><input type="checkbox" data-use="'+id+'" '+(s.uses.includes(id)?'checked':'')+'> '+label+'</label>').join('')+'</div></fieldset>'
+    +'<label class="form">Which detail of the object or your design shaped your choice?<small lang="zh">藏品或你的设计中，哪个细节影响了你的选择？</small><textarea bind="words" dir="auto" placeholder="Optional caption · 可选留言">'+esc(s.words)+'</textarea></label>'
   : '<blockquote class="reply-context"><small>Your message on this card</small><p class="words" dir="auto">'+esc(c.words)+'</p></blockquote>';
  const chosen=s.image?"Object photo + "+objects[k][type][s.image-1]:"Object photo only";
  return '<section class="benchpanel compose" id="compose-card" tabindex="-1">'
@@ -126,7 +141,7 @@ function messageComparison(k,s){
   +'<p id="comparison-words" class="words" dir="auto">'+esc(words||"Write a message in step 1 to see it here.")+'</p>'
   +(s.from?'':btn("adjust-message","Edit my message"))+'</section><section><h3>Prepared picture</h3>'
   +(s.generated?design(k,"b",s.generated):'<p>Show a picture to compare it with your message.</p>')
-  +btn("generate",s.generated?"See the other picture":"Show a prepared picture")+'</section></div>'
+  +btn("generate",s.generated?"See another picture":"Show a prepared picture")+'</section></div>'
   +row((s.generated?btn("use-generated","Add this picture to my card"):"")
    +btn("source-only","Use the object photo only"))+'</section>';
 }
@@ -134,9 +149,9 @@ function makingInput(k,s){
  const o=objects[k];
  return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">1 · Arrange</p>'
   +'<h2>Try the detail on the mat</h2><p>'+esc(o.make)+'</p>'
-  +'<div class="mat" aria-label="Material arrangement">'+s.pieces.map((p,i)=>pieceHTML(p,i,s)).join("")+'</div>'
+  +materialTray()+'<div class="mat" aria-label="Material arrangement">'+s.pieces.map((p,i)=>pieceHTML(p,i,s)).join("")+'</div>'
   +'<p class="key">Drag a piece, or focus it and use the arrow keys. The buttons below rotate or fold that piece.</p>'
-  +row(btn("rotate","Rotate ↻")+btn("fold","Fold / open")+btn("resetmat","Reset mat")+'<a class="linkbar" target="_blank" href="making-mat.pdf">Print the A4 mat ↗</a>')
+  +row(btn("rotate","Rotate ↻")+btn("fold","Fold / open")+btn("remove-piece","Remove selected piece")+btn("resetmat","Reset mat")+'<a class="linkbar" target="_blank" href="making-mat.pdf">Print the A4 mat ↗</a> <a class="linkbar" target="_blank" href="cut-out-pieces.pdf">Print the cut-out sheet ↗</a>')
   +'<div class="material-next"><p>Next, you’ll see this same arrangement beside a cuff or bag design for the object you chose.</p>'
   +btn("compare-arrangement","Compare my arrangement")+'</div></section>';
 }
@@ -180,10 +195,11 @@ function conversationInput(k,s){
  const quote=example?.text || message?.text;
  const live=list.length?'<section class="visitor-thread"><h3>Visitor messages</h3><div class="thread">'+list.map(m=>bubble(m,true)).join("")+'</div></section>':"";
  const invite=!s.parent && !s.text && list.length ? replyInvitation(list.at(-1)) : "";
- return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>What caught your eye?</h2><p>'+esc(o.talk)+'</p>'
+ return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>Where does this object belong?</h2><p>'+esc(o.talk)+'</p>'
   +exampleExchange(k,true,!list.length)+live+invite
   +'<div class="message-editor">'+(quote?'<blockquote class="reply-context"><small>'+esc(example?"Fictional example · "+example.name:"Visitor message "+nOf(k,message.id))+'</small><p class="words" dir="auto">'+esc(quote)+'</p></blockquote>':"")
-  +'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language. What would you point out to the next visitor?">'+esc(s.text)+'</textarea></label>'
+  +'<p class="writing-prompt">'+(addressee?'Which part of their message would you question or add to?<br><span lang="zh">对方的哪句话让你想追问，或想补充一点？</span>':'Why show this object in a museum? Would you choose another place?<br><span lang="zh">为什么把它放在博物馆展出？你会选别的地方吗？</span>')+'</p>'
+  +'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
   +(addressee?btn("reply-object","Write about the object instead"):"")
   +'<div class="material-next"><p>Put your words on a postcard, or leave just your message. You’ll review it before the next visitor sees it.</p>'
   +row(btn("compare-message","Make a postcard with my words")+btn("message-only","Review my message only"))+'</div></div></section>'
@@ -204,8 +220,11 @@ function postcards(){
 const workSteps=["make-input","generate-preview","compose-card"];
 
 function chooseExample(s){
- const alternatives=[1,2].filter(n=>n!==s.generated);
+ const options=objects[selected[route]][route].map((_,i)=>i+1);
+ if(!s.remaining?.length) s.remaining=options.slice();
+ const alternatives=s.remaining.filter(n=>n!==s.generated);
  s.generated=alternatives[Math.floor(Math.random()*alternatives.length)];
+ s.remaining=s.remaining.filter(n=>n!==s.generated);
 }
 
 function openStep(next,focusSelector){
@@ -275,14 +294,14 @@ function review(){const t=route,k=selected[t],s=state(t,k);let m=null,c=null;
  document.querySelector("#accept").textContent=c?"Share this postcard":"Share this message";
  document.querySelector("#proof").innerHTML=html+'<p>Check your words before sharing them with the next visitor in this tab.</p>';dialog.showModal();}
 dialog.querySelector("#back").onclick=()=>dialog.close();
-dialog.querySelector("#accept").onclick=()=>{if(!pending)return;const {m,c,t,k}=pending;if(m){messages.push(m);own.add(m.id);}if(c)wall.push(c);if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:""});else Object.assign(state(t,k),{step:"make-input",words:"",label:"",custom:""});pending=null;dialog.close();if(c)history.pushState(null,"","#postcards");render();
+dialog.querySelector("#accept").onclick=()=>{if(!pending)return;const {m,c,t,k}=pending;if(m){messages.push(m);own.add(m.id);}if(c)wall.push(c);if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:""});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:""});pending=null;dialog.close();if(c)history.pushState(null,"","#postcards");render();
  if(!c && m){
   const invitation=work.querySelector(".handoff");
   invitation?.focus({preventScroll:true});
   invitation?.scrollIntoView({block:"center"});
  }else window.scrollTo(0,0);
  say(c?"Your postcard is on the wall. You can download it here.":"Your message is ready for the next visitor.");};
-dialog.querySelector("#discard").onclick=()=>{if(!pending)return;const {t,k}=pending;if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:"",image:0});else Object.assign(state(t,k),{step:"make-input",words:"",label:"",custom:"",image:0});pending=null;dialog.close();render();say("Draft discarded.");};
+dialog.querySelector("#discard").onclick=()=>{if(!pending)return;const {t,k}=pending;if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:"",image:0});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:"",image:0});pending=null;dialog.close();render();say("Draft discarded.");};
 dialog.addEventListener("close",()=>pending=null);
 let previewFrame;
 function refreshDraft(){
@@ -303,6 +322,13 @@ work.addEventListener("input",e=>{
  }
 });
 work.addEventListener("change",e=>{
+ if(e.target.matches("[data-use]")){
+  const s=state("a",selected.a), id=e.target.dataset.use;
+  s.uses=s.uses.filter(value=>value!==id && (!e.target.checked || (id!=="none" && value!=="none")));
+  if(e.target.checked)s.uses.push(id);
+  work.querySelectorAll("[data-use]").forEach(box=>box.checked=s.uses.includes(box.dataset.use));
+  refreshDraft();return;
+ }
  const field=e.target.getAttribute("bind");
  if(["label","from"].includes(field)){
   render();work.querySelector('[bind="'+field+'"]')?.focus({preventScroll:true});
@@ -360,8 +386,15 @@ work.addEventListener("click",async e=>{const button=e.target.closest("[data-do]
   work.querySelector('[bind="text"]').focus();
   return;
  }
- if(act==="display")s.display=val;else if(act==="resetmat"){s.pieces=kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false}));s.piece=0;}
- else if(act==="rotate")s.pieces[s.piece].angle=(s.pieces[s.piece].angle+30)%360;else if(act==="fold")s.pieces[s.piece].fold=!s.pieces[s.piece].fold;render();work.querySelector('[data-do="'+button.dataset.do+'"]')?.focus({preventScroll:true});});
+ if(act==="add-piece" && Object.hasOwn(materials,val)){
+  const i=s.pieces.length;s.pieces.push({kind:val,x:35+(i%5)*7,y:40+(i%4)*6,angle:0,fold:false});s.piece=i;
+  render();work.querySelector(".material-tray").open=true;work.querySelector('[data-piece="'+i+'"]').focus({preventScroll:true});return;
+ }
+ if(act==="remove-piece"){
+  if(s.pieces.length)s.pieces.splice(s.piece,1);
+  s.piece=Math.max(0,Math.min(s.piece,s.pieces.length-1));
+ }else if(act==="display")s.display=val;else if(act==="resetmat"){s.pieces=kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false}));s.piece=0;}
+ else if(act==="rotate"&&s.pieces.length)s.pieces[s.piece].angle=(s.pieces[s.piece].angle+30)%360;else if(act==="fold"&&s.pieces.length)s.pieces[s.piece].fold=!s.pieces[s.piece].fold;render();work.querySelector('[data-do="'+button.dataset.do+'"]')?.focus({preventScroll:true});});
 function markDetail(button,x,y){
  const i=Number(button.dataset.photo);
  const point={i,x:Math.max(0,Math.min(100,x)),y:Math.max(0,Math.min(100,y))};
@@ -373,7 +406,7 @@ function markDetail(button,x,y){
 work.addEventListener("click",e=>{const el=e.target.closest("[data-photo]");if(!el)return;const rect=el.getBoundingClientRect();markDetail(el,e.detail?(e.clientX-rect.left)*100/rect.width:50,e.detail?(e.clientY-rect.top)*100/rect.height:50);});
 work.addEventListener("keydown",e=>{const el=e.target.closest("[data-photo]");if(!el)return;const delta={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(delta){e.preventDefault();const last=state("a",selected.a).detail;const point=last?.i===Number(el.dataset.photo)?last:{x:50,y:50};markDetail(el,point.x+delta[0],point.y+delta[1]);}});
 function startVisitor(replyTo){
- const hasDraft=Object.values(drafts).some(s=>s.text?.trim()||s.words?.trim()||s.custom?.trim());
+ const hasDraft=Object.values(drafts).some(s=>s.text?.trim()||s.words?.trim()||s.custom?.trim()||s.uses?.length);
  if(hasDraft&&!confirm("Start the next visitor and discard unfinished words? Checked messages and postcards stay on this tab."))return;
  drafts={};
  own.clear();
@@ -390,7 +423,7 @@ function startVisitor(replyTo){
 document.querySelector("#next").onclick=()=>startVisitor();
 
 let drag=null;
-function pick(el){const s=state("a",selected.a);s.piece=Number(el.dataset.piece);work.querySelectorAll("[data-piece]").forEach((p,i)=>{const on=i===s.piece;p.classList.toggle("selected",on);p.style.zIndex=on?10:i+1;p.setAttribute("aria-pressed",on);});return s.pieces[s.piece];}
+function pick(el){const s=state("a",selected.a);s.piece=Number(el.dataset.piece);work.querySelectorAll("[data-piece]").forEach((p,i)=>{const on=i===s.piece;p.classList.toggle("selected",on);p.style.zIndex=on?s.pieces.length+1:i+1;p.setAttribute("aria-pressed",on);});return s.pieces[s.piece];}
 function position(el,p,x,y){p.x=Math.min(84,Math.max(16,x));p.y=Math.min(76,Math.max(24,y));el.style.left=p.x+"%";el.style.top=p.y+"%";
 
 }

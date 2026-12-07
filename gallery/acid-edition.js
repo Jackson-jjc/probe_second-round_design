@@ -173,7 +173,7 @@ function acidPostage(ctx, source, key, theme) {
 function acidEdition(ctx,c,o,views,design,theme,footer) {
   const sourceIndex = editionSourceIndices(c,o)[0], source = views[sourceIndex];
   const cutout = design && c.type==="a" ? peelPaperObject(design) : null;
-  const kind = cutout ? (c.image===2 ? "bag" : "cutout") : !design && c.key==="jug" ? "jug"
+  const kind = cutout ? (c.image%2===0 ? "bag" : "cutout") : !design && c.key==="jug" ? "jug"
     : !design && c.key==="gown" && sourceIndex===0 ? "gown" : "view";
   const plate = acidPrint(cutout || design || source,kind);
   const point = !design && c.type==="a" && c.detail?.i===sourceIndex &&
