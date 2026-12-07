@@ -16,16 +16,18 @@ const objects = {
     "talk": "Which detail would you point out to someone looking at the jug for the first time?",
     "examples": [
       {
-        "id": "spider",
-        "name": "Spider-Man",
-        "text": "I followed the leaves around her skirt and lost my place. Where would you start?",
-        "zh": "我顺着她裙子上的叶纹看了一圈，看到哪儿都忘了。你会从哪里开始？"
+        "id": "mei",
+        "name": "Mei",
+        "nameZh": "小梅",
+        "text": "At New Year in Guangzhou, my aunt pours the first cup for whoever has travelled furthest. Looking at this jug, I found myself wondering who was waiting for a drink.",
+        "zh": "在广州过年时，我姨妈总把第一杯倒给赶路最远的那个人。看到这把壶，我就忍不住想，当时谁正等着喝上一杯呢？"
       },
       {
-        "id": "prince",
-        "name": "Prince Rowan",
-        "text": "At the hem! I thought she was dressed for a ball until I read that she’s a jug.",
-        "zh": "从裙摆开始！我还以为她要去参加舞会，读了说明才发现她竟然是一把壶。"
+        "id": "sam",
+        "name": "Sam",
+        "nameZh": "萨姆",
+        "text": "We had a face-shaped jug on the shelf in my parents’ pub in York. Nobody ever poured from it. I’d have put this lady on a shelf too. Mei, would it still feel welcoming to you if nobody used it?",
+        "zh": "我爸妈在约克开的酒馆里，架子上就有一把人脸形的壶，从来没人拿它倒过酒。我大概也会把这位女士摆上架子。小梅，要是谁都不用它，你还会觉得它是在招呼客人吗？"
       }
     ],
     "a": [
@@ -70,16 +72,18 @@ const objects = {
     "talk": "What catches your attention in the hanging piece or in its connection to this place?",
     "examples": [
       {
-        "id": "spider",
-        "name": "Spider-Man",
-        "text": "My webs stretch across gaps. This knitting hangs straight down. Where would you stand to see it best?",
-        "zh": "我的蛛网横跨空隙，这件针织作品却从高处垂下来。你觉得站在哪里看最好？"
+        "id": "mei",
+        "name": "Mei",
+        "nameZh": "小梅",
+        "text": "When I moved from Guangzhou to Leeds, Mum packed a scarf she’d knitted for me. That long strip of knitting in the tower made me think of taking a bit of home with you.",
+        "zh": "我从广州搬到利兹的时候，妈妈往我行李里塞了一条她织的围巾。看到塔里垂下来的那一长条针织物，我想到的是，出门也能带上一点家的感觉。"
       },
       {
-        "id": "prince",
-        "name": "Prince Rowan",
-        "text": "I’d stand in the doorway. I want to see the blue knitting between those two windows, then go closer and count the loops.",
-        "zh": "我想先站在门口，看看垂在两扇窗之间的蓝色针织物，再走近数数那些线圈。"
+        "id": "sam",
+        "name": "Sam",
+        "nameZh": "萨姆",
+        "text": "Your scarf made me think of my grandad teaching me to splice rope in Southampton. Then I read that prisoners here had to pull rope apart. Whose hands would you want visitors to picture when they look up?",
+        "zh": "你说起围巾，我就想到外公在南安普敦教我接绳子的那双手。可我又读到，这里关押的人曾被迫拆绳子。你希望参观的人抬头看这件作品时，想到谁的手？"
       }
     ],
     "a": [
@@ -130,16 +134,18 @@ const objects = {
     "talk": "The back view and the detail show the same silk. What did one view help you see in the other?",
     "examples": [
       {
-        "id": "spider",
-        "name": "Spider-Man",
-        "text": "One flower vanishes into a fold. Even my spider-sense lost track of it. Can you find it?",
-        "zh": "一朵花藏进了衣褶里，连我的蜘蛛感应都跟丢了。你找得到吗？"
+        "id": "mei",
+        "name": "Mei",
+        "nameZh": "小梅",
+        "text": "When my aunt took me to buy painted silk in Guangzhou, she’d unroll the cloth until we could see a whole branch. I want to lift this pleat and find the rest of the flowers.",
+        "zh": "以前姨妈带我在广州挑彩绘丝绸，总要把布多展开一点，看清一整枝花。看这条裙子的时候，我也想掀开那道褶，看看剩下的花藏在哪儿。"
       },
       {
-        "id": "prince",
-        "name": "Prince Rowan",
-        "text": "I’d ask for one slow turn at the ball. I bet that missing flower would peek out of the fold.",
-        "zh": "我想请她在舞会上慢慢转一圈。我猜那朵藏起来的花会从衣褶里探出头来。"
+        "id": "sam",
+        "name": "Sam",
+        "nameZh": "萨姆",
+        "text": "I used to sew costumes for our village pantomime in Yorkshire. I’d tuck the brightest flower into a fold so it flashed into view when someone turned. Mei, would you open the pleat or ask the wearer to turn?",
+        "zh": "我以前在约克郡给村里的圣诞戏做演出服，会故意把最亮的那朵花收进褶里，演员一转身，花就闪出来了。小梅，你会伸手把褶展开，还是请穿裙子的人转个身？"
       }
     ],
     "a": [

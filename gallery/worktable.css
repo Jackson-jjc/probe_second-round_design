@@ -129,3 +129,10 @@
 .mat .paper-piece.folded img{clip-path:inset(0 47% 0 0)}
 .use-choices div{display:flex;flex-wrap:wrap;gap:.5rem 1rem}.use-choices label{cursor:pointer}
 .form small,.writing-prompt span{display:block;font-weight:400}.writing-prompt{border-left:2px solid var(--green);padding-left:.8rem}
+
+.starter-chat .chat-object{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:1rem 0 .6rem}
+.chat-object img{height:5rem;max-width:25%;object-fit:contain}
+.chat-object figcaption{flex:1;min-width:9rem}.chat-object figcaption>*{display:block}.chat-object small,.starter-note,.starter-meta small{font-size:.78rem;color:#43574e}
+.starter-thread{list-style:none;padding:0;margin:.6rem 0}.starter-turn{margin:.7rem 7% .8rem 0;padding:1rem;background:#e6ede5;color:#203c32;border-radius:14px 14px 14px 2px}
+.starter-turn+.starter-turn{margin-left:7%;margin-right:0;background:#f2e7da;border-radius:14px 14px 2px 14px}
+.starter-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .8rem}.starter-turn p{margin:.55rem 0;line-height:1.45}.starter-turn p[lang=zh]{line-height:1.6}.starter-turn button{margin-top:.35rem}

@@ -192,15 +192,17 @@ function bubble(m,allowReply=false){
 }
 
 function exampleExchange(k,interactive,open=true){
- const examples=objects[k].examples;
- const lines=examples.map(example=>
-  '<div class="example-line"><strong>'+esc(example.name)+'</strong>'+
-  (example.id==="prince"?' <small>A British prince, replying to Spider-Man</small>':"")+'<p>'+esc(example.text)+'</p>'+
-  (interactive?btn("reply:"+example.id,"Reply to "+example.name):"")+'</div>'
- ).join("");
- const translation=examples.map(example=>'<p><strong>'+esc(example.name)+'</strong>　'+esc(example.zh)+'</p>').join("");
- return '<details class="example-exchange"'+(open?' open':'')+'><summary>Example conversation <small>Prepared AI examples · fictional visitors</small></summary>'+
-  lines+'<details class="example-translation"><summary>中文译文</summary><div lang="zh">'+translation+'</div></details></details>';
+ const o=objects[k];
+ const messages=o.examples.map((m,index)=>{
+  const who=esc(m.name)+' · '+esc(m.nameZh);
+  const turn=index?'Reply to '+esc(o.examples[0].name)+' · 接着回复':'First message · 第一条留言';
+  return '<li class="starter-turn"><div class="starter-meta"><strong>'+who+'</strong><small>'+turn+'</small></div>'
+   +'<p lang="en">'+esc(m.text)+'</p><p lang="zh">'+esc(m.zh)+'</p>'
+   +(interactive?btn("reply:"+m.id,"Reply to "+m.name+" · 回复"+m.nameZh):"")+'</li>';
+ }).join("");
+ return '<details class="example-exchange starter-chat"'+(open?' open':'')+'><summary>Two views of this object · 看同一件藏品的两种眼光</summary>'
+  +'<figure class="chat-object">'+o.cardPhoto.map((src,i)=>'<img src="'+esc(src)+'" alt="'+esc(o.alt[i])+'">').join('')+'<figcaption><strong>'+esc(o.name)+'</strong><span lang="zh">'+esc(o.nameZh)+'</span><small>'+esc(o.credit)+'</small></figcaption></figure>'
+  +'<p class="starter-note">Fictional visitors · Prepared AI examples / 虚构访客的 AI 模拟对话</p><ol class="starter-thread">'+messages+'</ol></details>';
 }
 
 function threadContext(k,s){
@@ -217,11 +219,11 @@ function conversationInput(k,s){
  const quote=example?.text || message?.text;
  const live=list.length?'<section class="visitor-thread"><h3>Visitor messages</h3><div class="thread">'+list.map(m=>bubble(m,true)).join("")+'</div></section>':"";
  const invite=!s.parent && !s.text && list.length ? replyInvitation(list.at(-1)) : "";
- return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>Where does this object belong?</h2><p>'+esc(o.talk)+'</p>'
+ return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>What does this object bring to mind?</h2><p>Read the two memories below, or reply to a visitor. Which detail means something different to you?</p><p lang="zh">读读这两段回忆，或接一位参与者的话。同一个细节，对你又意味着什么？</p>'
   +exampleExchange(k,true,!list.length)+live+invite
-  +'<div class="message-editor">'+(quote?'<blockquote class="reply-context"><small>'+esc(example?"Fictional example · "+example.name:"Visitor message "+nOf(k,message.id))+'</small><p class="words" dir="auto">'+esc(quote)+'</p></blockquote>':"")
-  +'<p class="writing-prompt">'+(addressee?'Which part of their message would you question or add to?<br><span lang="zh">对方的哪句话让你想追问，或想补充一点？</span>':'Why show this object in a museum? Would you choose another place?<br><span lang="zh">为什么把它放在博物馆展出？你会选别的地方吗？</span>')+'</p>'
-  +responseExample("b",Boolean(addressee))+'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
+  +'<div class="message-editor">'+(quote?'<blockquote class="reply-context"><small>'+esc(example?"Fictional example · "+example.name:"Visitor message "+nOf(k,message.id))+'</small><p class="words" dir="auto">'+esc(quote)+'</p>'+(example?'<p lang="zh">'+esc(example.zh)+'</p>':'')+'</blockquote>':"")
+  +'<p class="writing-prompt">'+(addressee?'Which part would you answer? Does it remind you of a different experience?<br><span lang="zh">你想接哪一句？它让你想到自己的哪段经历，或哪种不同的理解？</span>':'Why show this object in a museum? Would you choose another place?<br><span lang="zh">为什么把它放在博物馆展出？你会选别的地方吗？</span>')+'</p>'
+  +(k==="knit" && !addressee ? responseExample("b") : "")+'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
   +(addressee?btn("reply-object","Write about the object instead"):"")
   +'<div class="material-next"><p>Put your words on a postcard, or leave just your message. You’ll review it before the next visitor sees it.</p>'
   +row(btn("compare-message","Make a postcard with my words")+btn("message-only","Review my message only"))+'</div></div></section>'
