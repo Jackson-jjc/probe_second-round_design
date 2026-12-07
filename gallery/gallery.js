@@ -16,7 +16,7 @@ function materialTray(){
 }
 const unique=()=>crypto.randomUUID();
 function say(text){const box=document.querySelector("#notice");box.textContent=text;clearTimeout(timer);timer=setTimeout(()=>box.textContent="",5000);}
-function state(t,k){const id=t+k;if(!drafts[id])drafts[id]=t==="a"?{pieces:kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false})),piece:0,generated:0,image:0,words:"",uses:[],label:"",custom:""}:{text:"",parent:"",generated:0,image:0,make:true,from:"",display:"thread"};return drafts[id];}
+function state(t,k){const id=t+k;if(!drafts[id])drafts[id]=t==="a"?{pieces:kit[k].map((kind,i)=>({kind,x:[25,50,73][i],y:[48,57,40][i],angle:0,fold:false})),piece:0,generated:0,image:0,words:"",uses:[],label:"",custom:""}:{text:"",parent:"",kind:"reply",generated:0,image:0,make:true,from:"",display:"thread"};return drafts[id];}
 const btn=(action,label,active)=>'<button type="button" data-do="'+action+'"'+(active===undefined?"":' aria-pressed="'+active+'"')+'>'+esc(label)+'</button>';
 const row=html=>'<div class="row">'+html+'</div>';
 const opt=(v,text,chosen)=>'<option value="'+esc(v)+'" '+(v===chosen?"selected":"")+'>'+esc(text)+'</option>';
@@ -180,29 +180,40 @@ function makingInput(k,s){
 function exampleFor(k,id){
  return objects[k].examples.find(example=>example.id===id);
 }
+const countsByMessage=new Map(), likesThisTurn=new Set();
+function reactionBar(k,id,replyLabel){
+ const key=k+":"+id,liked=likesThisTurn.has(key);
+ return row(btn("like:"+id,(liked?"Liked":"Like")+" · 点赞 ("+(countsByMessage.get(key)||0)+")",liked)
+  +btn("reply:"+id,replyLabel)+btn("note:"+id,"Add a note · 加备注"));
+}
 function relation(m){
  if(!m.parent)return "About the object";
  const example=exampleFor(m.key,m.parent);
- return example?"Reply to "+example.name+"’s fictional example":"Reply to message "+nOf(m.key,m.parent);
+ const lead=m.kind==="note"?"Note on ":"Reply to ";
+ return lead+(example?example.name+"’s fictional example":"message "+nOf(m.key,m.parent));
 }
 
 function bubble(m,allowReply=false){
  const useOwn=allowReply&&own.has(m.id)?btn("card-from:"+m.id,"Make a card from my message"):"";
- return '<article class="message"'+(allowReply?' id="msg-'+m.id+'"':'')+'><small>Message '+nOf(m.key,m.id)+' · '+esc(relation(m))+'</small><p dir="auto">'+esc(m.text)+'</p>'+(allowReply?btn("reply:"+m.id,"Reply to message "+nOf(m.key,m.id)):"")+useOwn+'</article>';
+ return '<article class="message"'+(allowReply?' id="msg-'+m.id+'"':'')+'><small>Message '+nOf(m.key,m.id)+' · '+esc(relation(m))+'</small><p dir="auto">'+esc(m.text)+'</p>'+(allowReply?reactionBar(m.key,m.id,"Reply to message "+nOf(m.key,m.id)+" · 回复"):"")+useOwn+'</article>';
 }
 
 function exampleExchange(k,interactive,open=true){
  const o=objects[k];
- const messages=o.examples.map((m,index)=>{
+ const topics=[["memories","Life experiences · 生活经历"],["details","A closer look · 换个角度看"]];
+ const threads=topics.map(([group,title])=>{
+ const messages=o.examples.filter(m=>m.group===group).map(m=>{
   const who=esc(m.name)+' · '+esc(m.nameZh);
-  const turn=index?'Reply to '+esc(o.examples[0].name)+' · 接着回复':'First message · 第一条留言';
+  const turn=m.parent?'Reply to '+esc(exampleFor(k,m.parent).name)+' · 接着回复':'First message · 第一条留言';
   return '<li class="starter-turn"><div class="starter-meta"><strong>'+who+'</strong><small>'+turn+'</small></div>'
    +'<p lang="en">'+esc(m.text)+'</p><p lang="zh">'+esc(m.zh)+'</p>'
-   +(interactive?btn("reply:"+m.id,"Reply to "+m.name+" · 回复"+m.nameZh):"")+'</li>';
+   +(interactive?reactionBar(k,m.id,"Reply to "+m.name+" · 回复"+m.nameZh):"")+'</li>';
  }).join("");
- return '<details class="example-exchange starter-chat"'+(open?' open':'')+'><summary>Two views of this object · 看同一件藏品的两种眼光</summary>'
+ return '<section class="starter-topic"><h4>'+esc(title)+'</h4><ol class="starter-thread">'+messages+'</ol></section>';
+ }).join("");
+ return '<details class="example-exchange starter-chat"'+(open?' open':'')+'><summary>Choose a conversation · 选一段对话</summary>'
   +'<figure class="chat-object">'+o.cardPhoto.map((src,i)=>'<img src="'+esc(src)+'" alt="'+esc(o.alt[i])+'">').join('')+'<figcaption><strong>'+esc(o.name)+'</strong><span lang="zh">'+esc(o.nameZh)+'</span><small>'+esc(o.credit)+'</small></figcaption></figure>'
-  +'<p class="starter-note">Fictional visitors · Prepared AI examples / 虚构访客的 AI 模拟对话</p><ol class="starter-thread">'+messages+'</ol></details>';
+  +'<p class="starter-note">Fictional visitors · Prepared AI examples / 虚构访客的 AI 模拟对话</p>'+threads+'</details>';
 }
 
 function threadContext(k,s){
@@ -219,11 +230,11 @@ function conversationInput(k,s){
  const quote=example?.text || message?.text;
  const live=list.length?'<section class="visitor-thread"><h3>Visitor messages</h3><div class="thread">'+list.map(m=>bubble(m,true)).join("")+'</div></section>':"";
  const invite=!s.parent && !s.text && list.length ? replyInvitation(list.at(-1)) : "";
- return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>What does this object bring to mind?</h2><p>Read the two memories below, or reply to a visitor. Which detail means something different to you?</p><p lang="zh">读读这两段回忆，或接一位参与者的话。同一个细节，对你又意味着什么？</p>'
-  +exampleExchange(k,true,!list.length)+live+invite
+ return '<section class="benchpanel" id="make-input" tabindex="-1"><p class="kicker">Step 1 of 3 · Write or reply</p><h2>What does this object bring to mind?</h2><p>Choose a starter below or reply to a visitor. Which detail means something different to you?</p><p lang="zh">选一段模拟对话，或接一位参与者的话。同一个细节，对你又意味着什么？</p>'
+  +'<small class="key">Likes stay in this tab until refresh. Review a note before sharing it. · 点赞仅保留到刷新。备注可在分享前检查。</small>'+exampleExchange(k,true,!list.length)+live+invite
   +'<div class="message-editor">'+(quote?'<blockquote class="reply-context"><small>'+esc(example?"Fictional example · "+example.name:"Visitor message "+nOf(k,message.id))+'</small><p class="words" dir="auto">'+esc(quote)+'</p>'+(example?'<p lang="zh">'+esc(example.zh)+'</p>':'')+'</blockquote>':"")
   +'<p class="writing-prompt">'+(addressee?'Which part would you answer? Does it remind you of a different experience?<br><span lang="zh">你想接哪一句？它让你想到自己的哪段经历，或哪种不同的理解？</span>':'Why show this object in a museum? Would you choose another place?<br><span lang="zh">为什么把它放在博物馆展出？你会选别的地方吗？</span>')+'</p>'
-  +(k==="knit" && !addressee ? responseExample("b") : "")+'<label class="form">'+esc(addressee?"Your reply to "+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
+  +(k==="knit" && !addressee ? responseExample("b") : "")+'<label class="form">'+esc(addressee?(s.kind==="note"?"Your note on ":"Your reply to ")+addressee:"Your message about the object")+'<textarea bind="text" data-reply-to="'+esc(s.parent)+'" dir="auto" placeholder="Write in any language · 用哪种语言都可以">'+esc(s.text)+'</textarea></label>'
   +(addressee?btn("reply-object","Write about the object instead"):"")
   +'<div class="material-next"><p>Put your words on a postcard, or leave just your message. You’ll review it before the next visitor sees it.</p>'
   +row(btn("compare-message","Make a postcard with my words")+btn("message-only","Review my message only"))+'</div></div></section>'
@@ -308,7 +319,7 @@ function render(){
 }
 function review(){const t=route,k=selected[t],s=state(t,k);let m=null,c=null;
  if(t==="a"){c={...cardData(t,k,s),id:unique()};}
- else{if(s.text.trim())m={id:unique(),key:k,parent:s.parent,text:s.text};const chosen=s.from?ownMessages(k).find(x=>x.id===s.from):m;
+ else{if(s.text.trim())m={id:unique(),key:k,parent:s.parent,kind:s.kind||"reply",text:s.text};const chosen=s.from?ownMessages(k).find(x=>x.id===s.from):m;
  if(s.make&&!chosen){say("Write a message or choose an earlier message of your own.");return;}if(!s.make&&!m){say("Write a message to review, or skip this activity.");return;}if(s.make)c={...cardData(t,k,s),id:unique(),message:chosen.id};}
  pending={t,k,c,m};let html=(m&&(!c||c.message!==m.id)?'<div class="message"><small>New draft · '+relation(m)+'</small><p dir="auto">'+esc(m.text)+'</p></div>':'')+(c?cardHTML(c):'');
  if(t==="a"&&s.label==="omit"){html+='<p class="proposal">'+({keep:"Museum label: Each version continues the original work.",change:"Your proposed label: "+esc(s.custom),omit:"Display without the proposed museum label."}[s.label])+'</p>';}
@@ -318,14 +329,14 @@ function review(){const t=route,k=selected[t],s=state(t,k);let m=null,c=null;
  document.querySelector("#accept").textContent=c?"Share this postcard":"Share this message";
  document.querySelector("#proof").innerHTML=html+'<p>Check your words before sharing them with the next visitor in this tab.</p>';dialog.showModal();}
 dialog.querySelector("#back").onclick=()=>dialog.close();
-dialog.querySelector("#accept").onclick=()=>{if(!pending)return;const {m,c,t,k}=pending;if(m){messages.push(m);own.add(m.id);}if(c)wall.push(c);if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:""});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:""});pending=null;dialog.close();if(c)history.pushState(null,"","#postcards");render();
+dialog.querySelector("#accept").onclick=()=>{if(!pending)return;const {m,c,t,k}=pending;if(m){messages.push(m);own.add(m.id);}if(c)wall.push(c);if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",kind:"reply",from:""});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:""});pending=null;dialog.close();if(c)history.pushState(null,"","#postcards");render();
  if(!c && m){
   const invitation=work.querySelector(".handoff");
   invitation?.focus({preventScroll:true});
   invitation?.scrollIntoView({block:"center"});
  }else window.scrollTo(0,0);
  say(c?"Your postcard is on the wall. You can download it here.":"Your message is ready for the next visitor.");};
-dialog.querySelector("#discard").onclick=()=>{if(!pending)return;const {t,k}=pending;if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",from:"",image:0});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:"",image:0});pending=null;dialog.close();render();say("Draft discarded.");};
+dialog.querySelector("#discard").onclick=()=>{if(!pending)return;const {t,k}=pending;if(t==="b")Object.assign(state(t,k),{step:"make-input",text:"",parent:"",kind:"reply",from:"",image:0});else Object.assign(state(t,k),{step:"make-input",words:"",uses:[],label:"",custom:"",image:0});pending=null;dialog.close();render();say("Draft discarded.");};
 dialog.addEventListener("close",()=>pending=null);
 let previewFrame;
 function refreshDraft(){
@@ -404,8 +415,16 @@ work.addEventListener("click",async e=>{const button=e.target.closest("[data-do]
  }
  if(act==="print-base"){printBlankCard(cardData(route,k,s));return;}
  if(act==="review"){review();return;}
- if(act==="reply" || act==="reply-object"){
-  s.parent=act==="reply"?val:"";
+ if(act==="like"){
+  const key=k+":"+val, liked=likesThisTurn.has(key);
+  if(liked)likesThisTurn.delete(key);else likesThisTurn.add(key);
+  const count=(countsByMessage.get(key)||0)+(liked?-1:1);countsByMessage.set(key,count);
+  button.setAttribute("aria-pressed",String(!liked));
+  button.textContent=(liked?"Like":"Liked")+" · 点赞 ("+count+")";return;
+ }
+ if(act==="reply" || act==="note" || act==="reply-object"){
+  s.parent=act==="reply-object"?"":val;
+  s.kind=act==="note"?"note":"reply";
   s.from="";
   render();
   work.querySelector('[bind="text"]').focus();
@@ -434,7 +453,7 @@ function startVisitor(replyTo){
  const hasDraft=Object.values(drafts).some(s=>s.text?.trim()||s.words?.trim()||s.custom?.trim()||s.uses?.length);
  if(hasDraft&&!confirm("Start the next visitor and discard unfinished words? Checked messages and postcards stay on this tab."))return;
  drafts={};
- own.clear();
+ own.clear();likesThisTurn.clear();
  if(replyTo){
   selected.b=replyTo.key;
   state("b",replyTo.key).parent=replyTo.id;

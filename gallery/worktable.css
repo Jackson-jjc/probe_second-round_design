@@ -136,3 +136,6 @@
 .starter-thread{list-style:none;padding:0;margin:.6rem 0}.starter-turn{margin:.7rem 7% .8rem 0;padding:1rem;background:#e6ede5;color:#203c32;border-radius:14px 14px 14px 2px}
 .starter-turn+.starter-turn{margin-left:7%;margin-right:0;background:#f2e7da;border-radius:14px 14px 2px 14px}
 .starter-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .8rem}.starter-turn p{margin:.55rem 0;line-height:1.45}.starter-turn p[lang=zh]{line-height:1.6}.starter-turn button{margin-top:.35rem}
+
+.starter-topic h4{margin:1.3rem 0 .4rem;font:600 1rem var(--sans)}
+.starter-turn .row,.visitor-thread .message .row{gap:.32rem}.starter-turn .row button{padding:.3rem .55rem;margin-top:0}
