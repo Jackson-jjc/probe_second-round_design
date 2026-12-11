@@ -67,6 +67,12 @@
       panel.append(el('h4',r.object),el('p','Prepared fictional conversation','result-note'),el('p',r.context),
         el('h5',record.session.slice(3)+'’s addressee'),el('p',r.recipient),el('h5',record.session.slice(3)+'’s message · English translation'),el('p',r.translation));
       const quote=el('blockquote',r.original);quote.lang='zh-CN';panel.append(quote);
+      if(r.reactions?.length){
+        panel.append(el('h5','Hand-drawn reactions'));
+        const list=el('ul');
+        for(const reaction of r.reactions)list.append(el('li',reaction));
+        panel.append(list);
+      }
       const raw=originalPhoto(images[r.asset],'View the handwritten message');if(raw)panel.append(raw);
       if(r.image){panel.append(el('p',r.imageLabel));const pic=originalPhoto(images[r.image],'View the selected picture');if(pic)panel.append(pic);}
       section.append(panel);
@@ -112,11 +118,13 @@
     }
 
     noteSheet(record, key, rows) {
-      const number=key.slice(5),title='图 '+number+' · '+(number==='3'?'访谈现场记录':'反馈与最终核对');
+      const number=key.slice(5);
+      const label=record.sheetTitles?.[key] || (number==='3'?'访谈现场记录':'反馈与最终核对');
+      const title='图 '+number+' · '+label;
       const sheet=el('details',undefined,'sheet');sheet.open=true;sheet.lang='zh-CN';
       sheet.append(el('summary',title+' · '+rows.length+' 条'));
       const imageKey=record.session+'/'+key;
-      const scan=originalPhoto(objectURLs.get(imageKey)||record.photos?.[key],'对照手写整页');
+      const scan=originalPhoto(objectURLs.get(imageKey)||record.photos?.[key],'对照手写照片');
       if(scan)sheet.append(scan);
       else{
         const label=el('label','添加这张手写原照（可选）');const input=el('input');input.type='file';input.accept='image/jpeg,image/png';
