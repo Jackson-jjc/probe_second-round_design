@@ -88,3 +88,73 @@ probe-field-notes .note-body { font-size:1rem; }
 .research-case .result-panel+.result-panel { margin-block:10px; }
 .research-case .result-columns .result-panel { margin:0; }
 .research-case .sheet img { width:min(100%,1000px); height:auto; }
+
+/* Shared postcard exhibition and interview transcripts. */
+.exhibition-wall {
+  padding:clamp(20px,4vw,55px);
+  background:
+    repeating-linear-gradient(93deg,#f9ffea05 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(5deg,#0b1e1712 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 20% 8%,#416356,#263e35 65%,#20382f);
+  color:#f9f5e9;
+  box-shadow:inset 0 0 0 1px #739183, inset 0 0 0 6px #172b2333;
+}
+.study-results .exhibition-wall .result-id {color:#e6d5ab}
+.study-results .exhibition-title h2 {
+  color:inherit;margin:0;letter-spacing:-.04em;
+  font:normal clamp(36px,5.2vw,72px)/1.1 Georgia,serif;
+}
+.exhibition-title>p:last-child {margin:12px 0 0;color:#efece0;max-width:60ch}
+.exhibition-pair {margin-top:clamp(26px,3vw,44px);border-top:1px solid #e1dabe66;padding-top:13px}
+.exhibition-label {display:flex;justify-content:space-between;gap:12px;align-items:center}
+.study-results .exhibition-label h3 {margin:0;color:#fcf6dc;font:600 1.05rem/1.5 "Segoe UI",sans-serif;letter-spacing:.07em}
+.study-results .exhibition-wall a {color:#f5e6bc}
+.exhibition-label a,.exhibition-foot a {font-size:.86rem;text-underline-offset:4px}
+.exhibition-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(17px,4vw,54px);padding:8px 1.6% 0}
+.exhibition-cards figure {min-width:0;display:flex;flex-direction:column}
+.exhibition-cards .card-photo {display:grid;place-items:center;aspect-ratio:1.48;padding:10px 3px;filter:drop-shadow(2px 6px 5px #0b221a88)}
+.exhibition-cards .card-photo img {width:100%;height:100%;object-fit:contain;transform:rotate(-1.3deg);max-height:100%}
+.exhibition-cards figure:nth-child(2) img {transform:rotate(1.3deg)}
+.exhibition-cards a:focus-visible,.exhibition-wall a:focus-visible {outline:3px solid #fff2be;outline-offset:4px}
+.study-results .exhibition-cards figcaption {color:#fff6e5;margin:6px 0 0;line-height:1.3}
+.exhibition-cards figcaption strong,.exhibition-cards figcaption span {display:block}
+.exhibition-cards figcaption strong {font:normal clamp(18px,2vw,25px)/1.25 Georgia,serif}
+.exhibition-cards figcaption span {font-size:.84rem;color:#e5e9dc;margin-top:3px}
+.exhibition-foot {margin-top:24px;text-align:right}
+.field-session {margin:clamp(35px,6vw,78px) 0;scroll-margin-top:var(--offset,5rem)}
+.field-heading {border-top:2px solid #4b6757;padding-top:16px}
+.study-results .field-heading h3 {font:normal clamp(30px,4.2vw,52px)/1.15 Georgia,serif;margin:0;color:#263c32}
+.field-intro {max-width:79ch}
+.field-message {margin:16px 0;padding:clamp(16px,2.8vw,32px);background:#fffcf4;border:1px solid #cdd4c6;border-left:4px solid #54745f;border-radius:0 12px 12px 12px}
+.field-message header h4,.card-transcript h4 {font:normal clamp(19px,2vw,28px)/1.3 Georgia,serif;margin:0;color:#253e33}
+.field-message header p,.prompt-label,.study-results .session-work figcaption,.card-transcript>small {font:.84rem/1.5 "Segoe UI",sans-serif;color:#536451;margin:4px 0 12px}
+.paired-words {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(20px,3vw,42px);margin:16px 0}
+.paired-words>div+div {border-left:1px solid #ced5c6;padding-left:clamp(15px,2vw,26px)}
+.paired-words small {display:block;font:600 .77rem/1.5 "Segoe UI",sans-serif;color:#546755}
+.paired-words p {font:normal clamp(17px,1.8vw,23px)/1.55 Georgia,"Songti SC",SimSun,serif;color:#233c30;margin:4px 0 0}
+.study-results .field-hand img,.study-results .session-work figure img {width:auto;max-height:380px;object-fit:contain}
+.session-work {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,3vw,35px);padding:12px 0}
+.session-work .paired-words {grid-template-columns:1fr}
+.session-work .paired-words>div+div {border:0;padding:0}
+.card-transcript+.card-transcript {margin-top:20px;border-top:1px solid #c9d4c2;padding-top:12px}
+.study-results .field-context,.study-results .field-hand {border-top:1px solid #dce0d5;margin:6px 0 0;padding:5px 0 0}
+.prompt-turn {border-left:2px solid #b3c5b1;padding-left:14px;margin:12px 0}
+.prompt-turn p {margin:4px 0}
+.drawn-reactions {margin:16px 0}
+.drawn-reactions ul {display:flex;flex-wrap:wrap;gap:12px 24px;margin:6px 0;padding:0;list-style:none}
+.drawn-reactions li {display:flex;align-items:center;gap:8px;font-size:.9rem}
+.study-results .drawn-reactions img {width:43px;height:43px;object-fit:contain}
+.drawn-reactions small {display:block;color:#546755}
+@media(max-width:650px){
+  .exhibition-cards,.paired-words,.session-work {grid-template-columns:1fr}
+  .exhibition-cards {gap:20px;padding:8px 0 0}
+  .exhibition-cards .card-photo {aspect-ratio:auto}
+  .exhibition-cards .card-photo img {height:auto}
+  .paired-words>div+div {border:0;padding:0}
+  .field-session {scroll-margin-top:135px}
+}
+@media print {
+  .exhibition-wall {print-color-adjust:exact}
+  .exhibition-pair,.field-message {break-inside:avoid}
+  .exhibition-label a,.exhibition-foot {display:none}
+}
