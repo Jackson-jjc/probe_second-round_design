@@ -77,3 +77,14 @@ probe-field-notes .note-body { font-size:1rem; }
  .result-heading p { font-size:.85rem; }
 }
 @media print { .result-wall { print-color-adjust:exact; break-inside:avoid; } .result-credit a,probe-field-notes form { display:none; } }
+.research-case { scroll-margin-top:80px; }
+.study-results .research-case>summary { font:600 1.15rem/1.5 Georgia,serif; border-bottom:1px solid #b6c2b0; padding:14px 0; }
+.research-case h3,.research-case>h4 { margin:24px 0 12px; }
+.research-case .result-wall { margin:14px 0; padding-bottom:24px; }
+.research-case .result-card { padding-top:23px; }
+.research-case .result-card::before { height:18px; }
+.research-case .result-card::after { top:20px; }
+.research-case .research-card-image { filter:drop-shadow(2px 5px 3px #1a2b2355); }
+.research-case .result-panel+.result-panel { margin-block:10px; }
+.research-case .result-columns .result-panel { margin:0; }
+.research-case .sheet img { width:min(100%,1000px); height:auto; }
