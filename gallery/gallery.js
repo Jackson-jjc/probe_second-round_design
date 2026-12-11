@@ -284,12 +284,12 @@ function openStep(next,focusSelector){
 
 function render(){
  const routes = {"#probe-a":"a", "#probe-b":"b", "#postcards":"wall", "#round-1-results":"results"};
- const resultDetail = /^#(?:field-p0[1-3]|invitation-feedback)$/.test(location.hash);
+ const resultDetail = /^#(?:field-p0[1-4]|invitation-feedback)$/.test(location.hash);
  route=resultDetail ? "results" : (routes[location.hash] || "a");
  const info={
   a:["Make with the object","Look at a detail, try it with pieces on the mat, then choose what goes on your postcard."],
   b:["Write to the next visitor","Choose an object. Reply to an example or write about a detail you spotted. You can leave just your words or put them on a postcard."],
-  results:["Round 1 results","Postcards, messages and hand-drawn reactions from three museum object study sessions."],
+  results:["Round 1 results","Four interviews with postcards, messages and reactions, followed by P05’s feedback on the invitation."],
   wall:["Postcard wall","These cards stay in this tab for the next visitor. Download a copy to keep it."]
  };
  document.querySelector("#title").textContent=info[route][0];

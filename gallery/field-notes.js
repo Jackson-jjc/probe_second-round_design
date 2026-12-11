@@ -68,7 +68,7 @@
         el('h5',record.session.slice(3)+'’s addressee'),el('p',r.recipient),el('h5',record.session.slice(3)+'’s message · English translation'),el('p',r.translation));
       const quote=el('blockquote',r.original);quote.lang='zh-CN';panel.append(quote);
       if(r.reactions?.length){
-        panel.append(el('h5','Hand-drawn reactions'));
+        panel.append(el('h5','Reactions on the conversation sheet'));
         const list=el('ul');
         for(const reaction of r.reactions)list.append(el('li',reaction));
         panel.append(list);
