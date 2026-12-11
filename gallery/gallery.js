@@ -250,7 +250,7 @@ function replyInvitation(message=messages.at(-1)){
 }
 function postcards(){
  const next=wall.at(-1)?.type==="a"?'<p class="wall-next"><a href="#probe-b">Continue to Probe B · Write to another visitor →</a></p>':"";
- return next+replyInvitation()+'<section class="benchpanel"><h2>Checked cards from this rehearsal</h2>'+(wall.length?'<div class="wallgrid">'+wall.map(c=>'<div>'+cardHTML(c)+cardActions(c)+'</div>').join("")+'</div>':'<p class="blank">Your wall starts empty. Make a card in <a href="#probe-a">A</a> or <a href="#probe-b">B</a>, review it, then add it here.</p>')+'</section><details class="benchpanel samplelinks"><summary>See the four postcard layouts</summary><p>The same gown and sample caption appear in all four. Open the sheet to look closer.</p><a class="edition-sheet" href="postcards/four-layouts.jpg"><img loading="lazy" src="postcards/four-layouts.jpg" alt="One sample postcard shown in paper collage, British picture postcard, line study and acid chrome layouts"></a><p>Individual sample cards</p><div class="wallgrid"><a href="postcards/gown-a.png"><img src="postcards/gown-a.png" alt="Paper collage postcard using the V&amp;A gown photographs and a prepared bag design">Open A sample ↗</a><a href="postcards/knit-b.png"><img src="postcards/knit-b.png" alt="Line study postcard combining the installation photograph, linework and a visitor message">Open B sample ↗</a></div></details>';}
+ return next+replyInvitation()+'<section class="benchpanel"><h2>Checked cards from this rehearsal</h2><p><a href="#round-1-results">View the postcards from the field study →</a></p>'+(wall.length?'<div class="wallgrid">'+wall.map(c=>'<div>'+cardHTML(c)+cardActions(c)+'</div>').join("")+'</div>':'<p class="blank">Your wall starts empty. Make a card in <a href="#probe-a">A</a> or <a href="#probe-b">B</a>, review it, then add it here.</p>')+'</section><details class="benchpanel samplelinks"><summary>See the four postcard layouts</summary><p>The same gown and sample caption appear in all four. Open the sheet to look closer.</p><a class="edition-sheet" href="postcards/four-layouts.jpg"><img loading="lazy" src="postcards/four-layouts.jpg" alt="One sample postcard shown in paper collage, British picture postcard, line study and acid chrome layouts"></a><p>Individual sample cards</p><div class="wallgrid"><a href="postcards/gown-a.png"><img src="postcards/gown-a.png" alt="Paper collage postcard using the V&amp;A gown photographs and a prepared bag design">Open A sample ↗</a><a href="postcards/knit-b.png"><img src="postcards/knit-b.png" alt="Line study postcard combining the installation photograph, linework and a visitor message">Open B sample ↗</a></div></details>';}
 
 const workSteps=["make-input","generate-preview","compose-card"];
 
@@ -283,22 +283,31 @@ function openStep(next,focusSelector){
 }
 
 function render(){
- route=location.hash==="#probe-b"?"b":location.hash==="#postcards"?"wall":"a";
+ const routes = {"#probe-a":"a", "#probe-b":"b", "#postcards":"wall", "#round-1-results":"results"};
+ route=routes[location.hash] || "a";
  const info={
   a:["Make with the object","Look at a detail, try it with pieces on the mat, then choose what goes on your postcard."],
   b:["Write to the next visitor","Choose an object. Reply to an example or write about a detail you spotted. You can leave just your words or put them on a postcard."],
+  results:["Round 1 results","Participant P01 worked with the knitted element of Gardez L’Eau in both probes."],
   wall:["Postcard wall","These cards stay in this tab for the next visitor. Download a copy to keep it."]
  };
  document.querySelector("#title").textContent=info[route][0];
  document.querySelector("#lead").textContent=info[route][1];
  document.querySelectorAll(".mast nav a").forEach(link=>{
-  const current=link.hash===({a:"#probe-a",b:"#probe-b",wall:"#postcards"}[route]);
+  const current=routes[link.hash]===route;
   if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
  });
  const path=document.querySelector("#make-path");
  const handoff=document.querySelector(".tools");
  handoff.hidden=route!=="wall" || !(wall.length || messages.length) || Boolean(replyInvitation());
- path.hidden=route==="wall";
+ path.hidden=route==="wall" || route==="results";
+ document.querySelector(".benchhead .kicker").textContent = route==="results" ? "Fieldwork / Round 1" : "Round 1 / Researcher rehearsal";
+ document.querySelector(".fieldguide").hidden = route==="results";
+ if(route==="results"){
+  path.replaceChildren();
+  work.replaceChildren(document.querySelector("#participant-results").content.cloneNode(true));
+  return;
+ }
  if(route==="wall"){path.innerHTML="";work.innerHTML=postcards();return;}
  const k=selected[route],s=state(route,k);
  const step=s.step||workSteps[0];
